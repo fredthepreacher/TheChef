@@ -696,3 +696,100 @@
 }
 /* The gold and ember sheens rest while the divider is being moved */
 .stage.is-dragging .split-word { animation-play-state: paused; }
+
+/* ────────────────────────────────────────────────────────────────
+   12. PHONE LANDSCAPE (Dec 15, 2026)
+   A phone on its side is a very short screen (375–430px tall). The
+   portrait-phone composition (§10) stacks photo over text and the desktop
+   one assumes ~900px of height, so in landscape the nav, the hero text,
+   the portraits and the "Switch to …" button ran into each other.
+   - Vertical: a slimmer nav and switch button, and the hero block sits in
+     the band between them (top 62px, bottom 58px), centred when it has
+     room and top-aligned when it doesn't (auto margins = "safe" centring).
+     Type and buttons are sized for that band.
+   - Phones (≤900px wide): the split view keeps its matched portrait pair
+     at the centre. Once a side takes focus (data-focus, the same state
+     the desktop Entertainer loop uses) its portrait glides to the outer
+     edge and grows by 1.4×, so the copy gets its own column beside it.
+     Transform-only (`translate` + `scale`); the split engine is untouched.
+   Matches only short landscape screens; portrait phones, tablets and
+   desktop are unchanged.
+   ──────────────────────────────────────────────────────────────── */
+@media (orientation: landscape) and (max-height: 500px) {
+  .nav { top: 10px; }
+  .caterer-nav { left: 16px; }
+  .rapper-nav  { right: 16px; }
+  .nav-inner { gap: 2px; padding: 5px 6px 5px 12px; }
+  .nav-link { padding: 6px 10px; font-size: 12px; }
+  .nav-logo-mark { height: 28px; }
+
+  .unlock-btn { bottom: 10px; padding: 10px 20px 10px 16px; }
+
+  .stage .hero-inline { top: 62px; bottom: 58px; }
+  .stage .hero-inline > :first-child { margin-top: auto; }
+  .stage .hero-inline > :last-child  { margin-bottom: auto; }
+
+  .stage .hero-inline .eyebrow { font-size: 9.5px; letter-spacing: .22em; margin-bottom: 8px; }
+  .stage .hero-inline .hero-divider { margin-bottom: 8px; }
+  .stage .caterer .hero-inline .hero-name { font-size: clamp(34px, 10.5svh, 52px); margin-bottom: 6px; }
+  /* Entertainer wordmark: the catering size × 0.69, as everywhere else */
+  .stage .rapper .hero-inline .hero-name { font-size: clamp(24px, 7.2svh, 36px); font-weight: 400; margin-bottom: 6px; }
+  .stage .hero-inline .hero-sub { font-size: 12.5px; line-height: 1.5; margin-bottom: 12px; max-width: 40ch; }
+  .stage .hero-inline .cta-row { gap: 8px; }
+  .stage .hero-inline .btn-primary,
+  .stage .hero-inline .btn-ghost { padding: 10px 16px; font-size: 10.5px; }
+  .stage .caterer .hero-inline .hero-season { margin-top: 10px; padding: 6px 12px 6px 10px; font-size: 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) {
+  .stage {
+    /* the §10 frame, without the 380px portrait-phone floor that goes
+       negative on very short screens */
+    --hero-photo-h: min(57svh, 104.9vw);
+    /* focused portraits: 1.4× the split frame, visible widths */
+    --ls-k: 1.4;
+    --ls-cw: calc(var(--hero-photo-h) * 0.9534 * var(--ls-k));
+    --ls-rw: calc(var(--hero-photo-h) * 0.6677 * var(--ls-k));
+    /* the focused top line, just under the nav (frame top is 72px here) */
+    --ls-dy: calc(60px - var(--hero-photo-top));
+  }
+  .caterer .chef-img,
+  .rapper .rapper-img {
+    transform-origin: 50% 0;
+    transition: translate .9s var(--ease-lux), scale .9s var(--ease-lux);
+  }
+  /* Catering: right edge at 97vw (box centre was 50vw − s + 0.4767h) */
+  .stage[data-focus="chef"] .caterer .chef-img,
+  body.locked-chef .caterer .chef-img {
+    scale: var(--ls-k);
+    translate: calc(47vw + var(--hero-photo-s) - var(--hero-photo-h) * 0.4767 * (1 + var(--ls-k))) var(--ls-dy);
+  }
+  /* Entertainer: left edge at 3vw (box centre was 50vw + s − 0.3339h) */
+  .stage[data-focus="rapper"] .rapper .rapper-img,
+  body.locked-rapper .rapper .rapper-img {
+    scale: var(--ls-k);
+    translate: calc(-47vw - var(--hero-photo-s) + var(--hero-photo-h) * 0.33385 * (1 + var(--ls-k))) var(--ls-dy);
+  }
+  /* each side's copy takes the column beside its portrait */
+  .stage .caterer .hero-inline { left: 5vw; right: calc(3vw + var(--ls-cw) + 24px); max-width: none; }
+  .stage .rapper  .hero-inline { right: 5vw; left: calc(3vw + var(--ls-rw) + 24px); max-width: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .caterer .chef-img,
+  .rapper .rapper-img { transition: none; }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   13. ENTERTAINER EYEBROW ON PHONES AND TABLETS (Dec 15, 2026)
+   On short portrait phones (iPhone SE) "Artist · Songwriter · Performer"
+   sits on the orange-lit tail of the portrait, where pure ember measured
+   3.6:1. A lighter ember and a soft, close dark halo keep it readable
+   there (≥ 4.5:1 against the brightest backdrop) without a box or pill;
+   on dark backgrounds it looks unchanged.
+   ──────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .rapper .hero-inline .eyebrow {
+    color: #ff8f5a;
+    text-shadow: 0 1px 2px rgba(8, 3, 5, .85), 0 0 12px rgba(8, 3, 5, .7);
+  }
+}
